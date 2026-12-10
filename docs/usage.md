@@ -402,7 +402,9 @@ The list panel keeps one width in every view: 45% of the terminal width,
 clamped to 28–72 columns, leaving NOW PLAYING at least 30 columns. From 94
 columns on, the list gives up columns (down to 28) so that NOW PLAYING keeps
 every control on one row and the spectrum keeps the row a second one would
-take.
+take. NOW PLAYING stacks over the list only on portrait screens narrower
+than 120 columns (phones and tablets held upright); wider windows keep the
+panels side by side even when they are taller than wide.
 
 ## Mouse
 

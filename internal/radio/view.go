@@ -40,16 +40,23 @@ const (
 // NOW PLAYING with its spectrum and a list under it.
 const tallMinHeight = 2 * fullMinHeight
 
+// tallMaxWidth is the narrowest screen that keeps the panels side by side
+// even when portrait: the list at 45% leaves NOW PLAYING room for every
+// control on one row (see playerOneRowWidth). Only narrower portrait
+// screens, such as phones and tablets held upright, stack them.
+const tallMaxWidth = 120
+
 // kind is the layout for the current size. A terminal cell is about twice
 // as tall as it is wide, so a screen with fewer than twice as many columns
-// as rows is physically portrait and gets the stacked layout; desktop
-// terminals and landscape screens keep the side-by-side one.
+// as rows is physically portrait and, below tallMaxWidth columns, gets the
+// stacked layout; desktop terminals, wide windows and landscape screens
+// keep the side-by-side one.
 func (m Model) kind() layoutKind {
 	w, h := m.width, m.height
 	switch {
 	case w < tinyMinWidth || h < tinyMinHeight:
 		return layoutTiny
-	case h >= tallMinHeight && w >= playerMinWidth && w < 2*h:
+	case h >= tallMinHeight && w >= playerMinWidth && w < tallMaxWidth && w < 2*h:
 		return layoutTall
 	case w < fullMinWidth || h < fullMinHeight:
 		return layoutCompact

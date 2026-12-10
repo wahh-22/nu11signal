@@ -38,6 +38,9 @@ func TestLayoutKindFollowsTheScreenShape(t *testing.T) {
 		{57, 60, layoutTall},  // phone, portrait
 		{46, 80, layoutTall},  // narrow phone, portrait
 		{100, 60, layoutTall}, // tablet, portrait
+		{119, 78, layoutTall}, // narrow portrait window
+		{120, 78, layoutFull}, // desktop window taller than wide
+		{128, 78, layoutFull}, // Gentle Shell pane
 		{40, 20, layoutCompact},
 		{30, 16, layoutCompact}, // too narrow and short to stack panels
 		{10, 4, layoutTiny},
