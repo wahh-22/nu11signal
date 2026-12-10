@@ -111,3 +111,15 @@ func TestTallClickOpensAListRow(t *testing.T) {
 	settle(t, m, cmd)
 	assertCall(t, f, "LibraryPlaylist", "pl-2")
 }
+
+// A window 120 columns wide keeps the panels side by side even when it is
+// taller than wide: both panel headings share one row as drawn.
+func TestPortraitWindow120ColumnsWideDrawsThePanelsSideBySide(t *testing.T) {
+	m := loadedAt(t, 120, 78)
+	for _, l := range strings.Split(plain(m), "\n") {
+		if strings.Contains(l, "PLAYLISTS ─") && strings.Contains(l, "NOW PLAYING") {
+			return
+		}
+	}
+	t.Fatalf("120x78: no row holds both panel headings:\n%s", plain(m))
+}
