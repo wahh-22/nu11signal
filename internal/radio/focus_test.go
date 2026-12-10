@@ -37,9 +37,21 @@ func listPanelEdge(t *testing.T, m Model) int {
 }
 
 func TestListPanelWidthProportion(t *testing.T) {
-	for _, tt := range []struct{ width, want int }{{80, 36}, {100, 45}, {120, 54}, {161, 72}, {200, 72}} {
+	for _, tt := range []struct{ width, want int }{{80, 36}, {93, 41}, {94, 28}, {100, 34}, {120, 54}, {161, 72}, {200, 72}} {
 		if got := listPanelWidthFor(tt.width); got != tt.want {
 			t.Errorf("width %d: got %d; want %d", tt.width, got, tt.want)
+		}
+	}
+}
+
+// The list panel gives up columns, down to its 28-cell floor, so that NOW
+// PLAYING beside it holds every control on one row and the spectrum keeps
+// the row a second one would take.
+func TestListPanelLeavesRoomForOneRowOfControls(t *testing.T) {
+	for w := playerOneRowWidth + 1 + 28; w <= 200; w++ {
+		playerW := w - listPanelWidthFor(w) - 1
+		if got := hudRowCount(playerW - 2 - 2*nowPlayingMargin); got != 1 {
+			t.Errorf("width %d: NOW PLAYING %d cells wide draws its controls in %d rows; want 1", w, playerW, got)
 		}
 	}
 }

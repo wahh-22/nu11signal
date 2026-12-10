@@ -245,12 +245,26 @@ const (
 // for the five transport buttons, tightly packed.
 const playerMinWidth = 30
 
+// playerOneRowWidth is the narrowest NOW PLAYING panel, frame included,
+// that draws every control on one row (see hudRowCount), leaving the
+// spectrum the row a second one would take.
+const playerOneRowWidth = hudOneRowMin + 2 + 2*nowPlayingMargin
+
 // listPanelWidthFor is the width of the list panel in the full layout, the
 // same in every view: the browse pages' width, whose rows pair a title
 // with an album, year, curator or duration, so that the panel never
 // resizes when a page opens. It takes 45% of the screen, clamped to
 // 28–72 cells; NOW PLAYING keeps at least playerMinWidth cells beside it.
-func listPanelWidthFor(w int) int { return max(28, min(w*9/20, 72, w-1-playerMinWidth)) }
+// Where giving up columns, down to 28, lets NOW PLAYING keep
+// playerOneRowWidth cells, the list gives them up; a screen too narrow
+// for that keeps the 45%.
+func listPanelWidthFor(w int) int {
+	listW := max(28, min(w*9/20, 72, w-1-playerMinWidth))
+	if room := w - 1 - playerOneRowWidth; room >= 28 {
+		listW = min(listW, room)
+	}
+	return listW
+}
 
 // listBodyWidth is the width listView draws in: the list panel's inside in
 // the full and tall layouts, the whole screen in the compact one.
