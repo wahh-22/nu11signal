@@ -207,8 +207,10 @@ symlink), and `on_linux` replaces them per architecture (`on_intel`: amd64,
 `on_arm`: arm64; `brew style` rejects a url directly inside `on_macos`). The
 cask is checked with `brew audit --cask --strict`, the formula with `brew
 audit --formula --strict` and `brew style` (the audit does not run every
-style cop). It refuses a checkout
-that has diverged from its upstream (it prints the local commits and how to
+style cop). The script sets `HOMEBREW_NO_REQUIRE_TAP_TRUST=1` only for these
+three checks so Homebrew 7 can load the temporary tap without changing your
+Homebrew trust settings. It refuses a checkout that has diverged from its
+upstream (it prints the local commits and how to
 drop or rebase them), and one with uncommitted changes or untracked files
 anywhere except `Casks/nu11signal.rb` and `Formula/nu11signal.rb`. Without
 `PUSH=1` nothing is committed, and an unchanged render never creates a commit;

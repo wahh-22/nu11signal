@@ -253,6 +253,8 @@ ruby -c "$TAP_DIR/$FORMULA_REL" >/dev/null
 
 # brew audit only takes cask and formula names, and reads a tap's working
 # tree, so the checkout is linked in as a temporary tap for the audit.
+# Homebrew 7 refuses untrusted taps. Skip the trust check only for these
+# checks on the user's own checkout, leaving their trust settings untouched.
 step "Auditing with brew audit --cask --strict"
 TAPS="$(brew --repository)/Library/Taps"
 AUDIT_USER="nu11signal-bump-$$"
@@ -261,10 +263,10 @@ cleanup() { rm -rf "${TAPS:?}/$AUDIT_USER"; }
 trap cleanup EXIT
 mkdir -p "$TAPS/$AUDIT_USER"
 ln -s "$TAP_DIR" "$AUDIT_TAP"
-HOMEBREW_NO_AUTO_UPDATE=1 brew audit --cask --strict "$AUDIT_USER/local/nu11signal"
+HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew audit --cask --strict "$AUDIT_USER/local/nu11signal"
 step "Auditing with brew audit --formula --strict and brew style"
-HOMEBREW_NO_AUTO_UPDATE=1 brew audit --formula --strict "$AUDIT_USER/local/nu11signal"
-HOMEBREW_NO_AUTO_UPDATE=1 brew style "$AUDIT_USER/local/nu11signal"
+HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew audit --formula --strict "$AUDIT_USER/local/nu11signal"
+HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew style "$AUDIT_USER/local/nu11signal"
 cleanup
 trap - EXIT
 
