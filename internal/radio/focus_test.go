@@ -708,3 +708,33 @@ func TestReturningFromThePlayerOffSearchLeavesTheInputAlone(t *testing.T) {
 		t.Fatalf("back on the stations: focus %v input focused %v; want the list with the input blurred", m.focus, m.input.Focused())
 	}
 }
+
+// At 94 columns, where the list first gives up width, the screen as drawn
+// holds every control on one row of NOW PLAYING and the spectrum takes the
+// row the volume had at 93 columns.
+func TestOneRowOfControlsAsDrawnAt94Columns(t *testing.T) {
+	m := withVolume(t, playingModel(t, playbacktest.New()), 0.9)
+	m, _ = step(t, m, tea.WindowSizeMsg{Width: 93, Height: 30})
+	if !m.volumeBelow() {
+		t.Fatal("93 columns: volume beside the transport; want it on a row of its own")
+	}
+	_, narrowH := m.vizSize()
+	m, _ = step(t, m, tea.WindowSizeMsg{Width: 94, Height: 30})
+	if m.kind() != layoutFull || m.volumeBelow() {
+		t.Fatalf("94 columns: layout %d, volume below %v; want the full layout with one row of controls", m.kind(), m.volumeBelow())
+	}
+	row := ""
+	for _, l := range strings.Split(plain(m), "\n") {
+		if strings.Contains(l, "PAUSE") {
+			row = l
+		}
+	}
+	for _, want := range []string{"◀◀", "▶▶", "↻", "VOL", "%", "⤢"} {
+		if !strings.Contains(row, want) {
+			t.Errorf("94 columns: control row %q lacks %q", row, want)
+		}
+	}
+	if _, h := m.vizSize(); h != narrowH+1 {
+		t.Fatalf("94 columns: spectrum %d rows; want %d, one more than at 93", h, narrowH+1)
+	}
+}
