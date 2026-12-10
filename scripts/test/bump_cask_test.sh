@@ -353,6 +353,25 @@ test_bump_audits_and_styles_the_formula() {
   [[ -z "$(ls "$STUB_BREW_REPO/Library/Taps")" ]] || fail "the temporary audit tap was left behind"
 }
 
+test_bump_skips_tap_trust_only_for_audit_and_style() {
+  setup_tap
+  write_checksum 0.2.1 "$SHA_B"
+  unset HOMEBREW_NO_REQUIRE_TAP_TRUST
+  bump 0.2.1
+  assert_status 0
+  assert_output_contains "Not pushed"
+
+  local actual expected
+  actual="$(grep '^HOMEBREW_NO_REQUIRE_TAP_TRUST=' "$STUB_LOG" |
+    sed -E 's@nu11signal-bump-[0-9]+/local/@nu11signal-bump-PID/local/@')"
+  expected='HOMEBREW_NO_REQUIRE_TAP_TRUST=<unset> brew --repository
+HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew audit --cask --strict nu11signal-bump-PID/local/nu11signal
+HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew audit --formula --strict nu11signal-bump-PID/local/nu11signal
+HOMEBREW_NO_REQUIRE_TAP_TRUST=1 brew style nu11signal-bump-PID/local/nu11signal'
+  [[ "$actual" == "$expected" ]] || fail "expected HOMEBREW_NO_REQUIRE_TAP_TRUST=1 only on brew audit/style, with no brew trust/untrust; got:
+$actual"
+}
+
 test_bump_push_stops_when_the_formula_check_fails() {
   setup_tap
   write_checksum 0.2.1 "$SHA_B"
