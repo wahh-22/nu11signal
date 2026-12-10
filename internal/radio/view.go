@@ -40,16 +40,23 @@ const (
 // NOW PLAYING with its spectrum and a list under it.
 const tallMinHeight = 2 * fullMinHeight
 
+// tallMaxWidth is the narrowest screen that keeps the panels side by side
+// even when portrait: the list at 45% leaves NOW PLAYING room for every
+// control on one row (see playerOneRowWidth). Only narrower portrait
+// screens, such as phones and tablets held upright, stack them.
+const tallMaxWidth = 120
+
 // kind is the layout for the current size. A terminal cell is about twice
 // as tall as it is wide, so a screen with fewer than twice as many columns
-// as rows is physically portrait and gets the stacked layout; desktop
-// terminals and landscape screens keep the side-by-side one.
+// as rows is physically portrait and, below tallMaxWidth columns, gets the
+// stacked layout; desktop terminals, wide windows and landscape screens
+// keep the side-by-side one.
 func (m Model) kind() layoutKind {
 	w, h := m.width, m.height
 	switch {
 	case w < tinyMinWidth || h < tinyMinHeight:
 		return layoutTiny
-	case h >= tallMinHeight && w >= playerMinWidth && w < 2*h:
+	case h >= tallMinHeight && w >= playerMinWidth && w < tallMaxWidth && w < 2*h:
 		return layoutTall
 	case w < fullMinWidth || h < fullMinHeight:
 		return layoutCompact
@@ -245,12 +252,26 @@ const (
 // for the five transport buttons, tightly packed.
 const playerMinWidth = 30
 
+// playerOneRowWidth is the narrowest NOW PLAYING panel, frame included,
+// that draws every control on one row (see hudRowCount), leaving the
+// spectrum the row a second one would take.
+const playerOneRowWidth = hudOneRowMin + 2 + 2*nowPlayingMargin
+
 // listPanelWidthFor is the width of the list panel in the full layout, the
 // same in every view: the browse pages' width, whose rows pair a title
 // with an album, year, curator or duration, so that the panel never
 // resizes when a page opens. It takes 45% of the screen, clamped to
 // 28–72 cells; NOW PLAYING keeps at least playerMinWidth cells beside it.
-func listPanelWidthFor(w int) int { return max(28, min(w*9/20, 72, w-1-playerMinWidth)) }
+// Where giving up columns, down to 28, lets NOW PLAYING keep
+// playerOneRowWidth cells, the list gives them up; a screen too narrow
+// for that keeps the 45%.
+func listPanelWidthFor(w int) int {
+	listW := max(28, min(w*9/20, 72, w-1-playerMinWidth))
+	if room := w - 1 - playerOneRowWidth; room >= 28 {
+		listW = min(listW, room)
+	}
+	return listW
+}
 
 // listBodyWidth is the width listView draws in: the list panel's inside in
 // the full and tall layouts, the whole screen in the compact one.

@@ -37,9 +37,21 @@ func listPanelEdge(t *testing.T, m Model) int {
 }
 
 func TestListPanelWidthProportion(t *testing.T) {
-	for _, tt := range []struct{ width, want int }{{80, 36}, {100, 45}, {120, 54}, {161, 72}, {200, 72}} {
+	for _, tt := range []struct{ width, want int }{{80, 36}, {93, 41}, {94, 28}, {100, 34}, {120, 54}, {161, 72}, {200, 72}} {
 		if got := listPanelWidthFor(tt.width); got != tt.want {
 			t.Errorf("width %d: got %d; want %d", tt.width, got, tt.want)
+		}
+	}
+}
+
+// The list panel gives up columns, down to its 28-cell floor, so that NOW
+// PLAYING beside it holds every control on one row and the spectrum keeps
+// the row a second one would take.
+func TestListPanelLeavesRoomForOneRowOfControls(t *testing.T) {
+	for w := playerOneRowWidth + 1 + 28; w <= 200; w++ {
+		playerW := w - listPanelWidthFor(w) - 1
+		if got := hudRowCount(playerW - 2 - 2*nowPlayingMargin); got != 1 {
+			t.Errorf("width %d: NOW PLAYING %d cells wide draws its controls in %d rows; want 1", w, playerW, got)
 		}
 	}
 }
@@ -694,5 +706,35 @@ func TestReturningFromThePlayerOffSearchLeavesTheInputAlone(t *testing.T) {
 	m, _ = press(t, m, "ctrl+f")
 	if m.focus != areaList || m.input.Focused() {
 		t.Fatalf("back on the stations: focus %v input focused %v; want the list with the input blurred", m.focus, m.input.Focused())
+	}
+}
+
+// At 94 columns, where the list first gives up width, the screen as drawn
+// holds every control on one row of NOW PLAYING and the spectrum takes the
+// row the volume had at 93 columns.
+func TestOneRowOfControlsAsDrawnAt94Columns(t *testing.T) {
+	m := withVolume(t, playingModel(t, playbacktest.New()), 0.9)
+	m, _ = step(t, m, tea.WindowSizeMsg{Width: 93, Height: 30})
+	if !m.volumeBelow() {
+		t.Fatal("93 columns: volume beside the transport; want it on a row of its own")
+	}
+	_, narrowH := m.vizSize()
+	m, _ = step(t, m, tea.WindowSizeMsg{Width: 94, Height: 30})
+	if m.kind() != layoutFull || m.volumeBelow() {
+		t.Fatalf("94 columns: layout %d, volume below %v; want the full layout with one row of controls", m.kind(), m.volumeBelow())
+	}
+	row := ""
+	for _, l := range strings.Split(plain(m), "\n") {
+		if strings.Contains(l, "PAUSE") {
+			row = l
+		}
+	}
+	for _, want := range []string{"◀◀", "▶▶", "↻", "VOL", "%", "⤢"} {
+		if !strings.Contains(row, want) {
+			t.Errorf("94 columns: control row %q lacks %q", row, want)
+		}
+	}
+	if _, h := m.vizSize(); h != narrowH+1 {
+		t.Fatalf("94 columns: spectrum %d rows; want %d, one more than at 93", h, narrowH+1)
 	}
 }
